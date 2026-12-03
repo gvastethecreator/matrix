@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
-const port = Number.parseInt(process.env.PORT || '4173', 10);
+const port = Number.parseInt(process.env.PORT || '20778', 10);
 const host = process.env.HOST || '127.0.0.1';
 const mimeTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],

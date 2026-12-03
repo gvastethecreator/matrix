@@ -21,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://127.0.0.1:3000`.
+Open `http://127.0.0.1:20777`.
 
 ## Development commands
 
@@ -38,10 +38,10 @@ The scripts in `package.json` are the command source of truth. VS Code tasks exp
 | `pnpm format:check` | Check formatting without writing files.                                                                                  |
 | `pnpm deadcode`     | Find unused files, exports, and dependencies with Knip.                                                                  |
 | `pnpm build`        | Build the app into `dist/`.                                                                                              |
-| `pnpm start`        | Serve an existing local build at `http://127.0.0.1:4173`.                                                                |
+| `pnpm start`        | Serve an existing local build at `http://127.0.0.1:20778`.                                                                |
 | `pnpm preview`      | Preview the static build with Vite.                                                                                      |
 
-`pnpm start` accepts `HOST` and `PORT` environment variables. Its defaults are `127.0.0.1` and `4173`.
+`pnpm start` accepts `HOST` and `PORT` environment variables. Its defaults are `127.0.0.1` and `20778`.
 
 See the [contributor architecture overview](docs/ARCHITECTURE.md) for module ownership and supported boundaries.
 
@@ -56,7 +56,7 @@ pnpm build --base=/matrix/
 pnpm preview --base=/matrix/ --host 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173/matrix/`. Development with `pnpm dev` uses `/`.
+Open `http://127.0.0.1:20778/matrix/`. Development with `pnpm dev` uses `/`.
 
 ## License
 

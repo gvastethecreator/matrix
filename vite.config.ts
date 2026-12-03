@@ -5,8 +5,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   server: {
-    port: 3000,
+    port: 20777,
     host: '127.0.0.1',
+    strictPort: true,
+  },
+  preview: {
+    port: 20778,
+    strictPort: true,
   },
   plugins: [react(), tailwindcss()],
   build: {

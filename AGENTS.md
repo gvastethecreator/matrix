@@ -4,8 +4,8 @@ Browser-only Matrix digital-rain editor. Keep the existing stack and the pnpm ve
 
 ## Commands
 
-- `pnpm dev`: Vite at `127.0.0.1:3000`.
-- `pnpm build` then `pnpm start`: serve `dist/` at `127.0.0.1:4173`.
+- `pnpm dev`: Vite at `127.0.0.1:20777`.
+- `pnpm build` then `pnpm start`: serve `dist/` at `127.0.0.1:20778`.
 - `pnpm check`: types, lint, formatting, Knip, build, then tests. Building first keeps production-export checks current.
 - Other commands live in `package.json`; `.vscode/tasks.json` mirrors daily tasks.
 
