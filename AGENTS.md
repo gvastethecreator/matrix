@@ -16,7 +16,3 @@ Browser-only Matrix digital-rain editor. Keep the existing stack and the pnpm ve
 - Preserve `grow`, `attract`, `repel`, `swirl`, and splash.
 - Keep `matrix_config` and `matrix_ui_visible` stable.
 - The editor imports `engine/matrixRain.js`; the HTML export embeds its text with `?raw`. Keep that file free of imports (Three.js and lookup tables arrive as parameters). Do not serialize engine closures with `Function#toString()`.
-
-## Code map
-
-Read `docs/codemap/codemap.md` before module edits. Refresh `docs/codemap/{json,md,html,lock}` together when boundaries or flows change.

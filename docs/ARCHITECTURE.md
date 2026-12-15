@@ -38,5 +38,3 @@ Preserve `grow`, `attract`, `repel`, `swirl`, splash, and the direct download pa
 ## Verification
 
 `pnpm check` builds before running tests so the export test can inspect the fresh production bundle. The existing tests cover saved configuration, mutation limits, preset ranges, persistence, export documents, and engine instance limits and lifecycle. Renderer or interaction changes also need a rendered browser check.
-
-The generated [code map](codemap/codemap.md) contains static source relationships. Its unresolved references remain visible; it is not runtime proof.

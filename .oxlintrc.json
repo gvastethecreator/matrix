@@ -11,5 +11,5 @@
     "jsx-a11y/label-has-associated-control": "warn",
     "react-hooks/exhaustive-deps": "warn"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", ".scratch/**", "docs/codemap/**"]
+  "ignorePatterns": ["dist/**", "node_modules/**", ".scratch/**"]
 }
