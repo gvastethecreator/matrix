@@ -78,11 +78,6 @@ export const parseStoredConfig = (text: string | null): Config => {
   }
 };
 
-export const serializeConfig = (config: Config): string => JSON.stringify(config);
-
-export const shouldSkipPersist = (previousSerialized: string | null, nextSerialized: string): boolean =>
-  previousSerialized === nextSerialized;
-
 export const factoryConfig = (): Config => ({ ...initialConfig });
 
 export const applyPreset = (config: Config, name: string): Config => {

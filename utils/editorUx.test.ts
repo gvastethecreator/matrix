@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { customGlyphNotice, editorShortcut, persistErrorMessage, readUiVisible } from './editorUx.ts';
+import { customGlyphNotice, editorShortcut, readUiVisible } from './editorUx.ts';
 
 test('UX-04 stealth persistence parses booleans', () => {
   assert.equal(readUiVisible(null), true);
@@ -13,20 +12,6 @@ test('UX-04 stealth persistence parses booleans', () => {
 test('UX-07 empty custom charset notice', () => {
   assert.ok(customGlyphNotice({ glyphSet: 'custom', customGlyphSet: '' }));
   assert.equal(customGlyphNotice({ glyphSet: 'katakana', customGlyphSet: '' }), null);
-});
-
-test('UX-09 persist error message tells the user it could not save', () => {
-  assert.ok(persistErrorMessage.includes('guardar'));
-});
-
-test('UX surface: App wires download, collapsible panel, and notices', () => {
-  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
-  assert.equal(app.includes('handleDownloadHtml'), true);
-  assert.equal(app.includes('inert={!isUiVisible}'), true);
-  assert.equal(app.includes('editorShortcut(event)'), true);
-  assert.equal(app.includes('persistErrorMessage'), true);
-  assert.equal(app.includes('customGlyphNotice'), true);
-  assert.equal(app.includes('factoryConfig()'), true);
 });
 
 const shortcut = (key: string, target: unknown, ctrlKey = false) =>

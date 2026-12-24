@@ -7,7 +7,6 @@ import { runMatrixAnimation } from '../engine/matrixRain.js';
 type EngineController = {
   update: (newConfig: Config) => void;
   destroy: () => void;
-  resize: (w: number, h: number) => void;
   ready: Promise<string | null>;
 };
 

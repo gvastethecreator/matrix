@@ -5,7 +5,6 @@ import engineSource from './engine/matrixRain.js?raw';
 import { applyPreset, factoryConfig, UI_VISIBLE_STORAGE_KEY } from './config/configState';
 import { presetGroups, presets } from './config/presets';
 import { generateStandaloneHtml } from './utils/exportHtml';
-import { decideExportDelivery, downloadExportFilename } from './utils/exportDelivery';
 import { createPersistScheduler, loadConfig } from './utils/persist';
 import ControlPanel from './components/ControlPanel';
 import { customGlyphNotice, editorShortcut, persistErrorMessage, readUiVisible, type Shortcut } from './utils/editorUx';
@@ -34,12 +33,12 @@ const copyText = async (text: string) => {
   }
 };
 
-const triggerDownload = (html: string, filename: string) => {
+const downloadHtml = (html: string) => {
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  link.download = `matrix-digital-rain-${Date.now()}.html`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -75,12 +74,7 @@ const App: React.FC = () => {
   const [persistError, setPersistError] = useState<string | null>(null);
   const [backend, setBackend] = useState<string | null>(null);
   const persist = useMemo(
-    () =>
-      createPersistScheduler(window.localStorage, {
-        onResult: (result) => {
-          setPersistError(result.ok ? null : persistErrorMessage);
-        },
-      }),
+    () => createPersistScheduler(window.localStorage, (saved) => setPersistError(saved ? null : persistErrorMessage)),
     [],
   );
   const [config, setConfig] = useState<Config>(() => loadConfig(window.localStorage));
@@ -180,7 +174,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const shortcut = editorShortcut(event);
-      // Holding a key must not race through presets;
+      // Holding a key must not race through presets.
       if (!shortcut || event.repeat) return;
       event.preventDefault();
       actionsRef.current[shortcut]();
@@ -216,12 +210,10 @@ const App: React.FC = () => {
     setCopyState('loading');
     try {
       const html = generateStandaloneHtml(config, engineSource);
-      const delivery = decideExportDelivery(await copyText(html), Date.now());
-
-      if (delivery.kind === 'copied') {
+      if (await copyText(html)) {
         setCopyState('success');
       } else {
-        triggerDownload(html, delivery.filename);
+        downloadHtml(html);
         setCopyState('downloaded');
       }
 
@@ -233,8 +225,7 @@ const App: React.FC = () => {
   }, [config]);
 
   const handleDownloadHtml = useCallback(() => {
-    const html = generateStandaloneHtml(config, engineSource);
-    triggerDownload(html, downloadExportFilename(Date.now()));
+    downloadHtml(generateStandaloneHtml(config, engineSource));
   }, [config]);
 
   const charsetNotice = customGlyphNotice(config);

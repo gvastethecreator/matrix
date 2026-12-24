@@ -4,23 +4,23 @@ The editor and standalone exports run the same Three.js engine. React owns edito
 
 ## Module ownership
 
-| Path                                           | Responsibility                                                                                           |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `App.tsx`                                      | Configuration state, side panel, idle fade, shortcuts, undo history, preset tour, reveal upload, export. |
-| `components/ParticleCanvas.tsx`                | Canvas and engine-controller lifecycle. Configuration updates keep the controller mounted.               |
-| `components/ControlPanel.tsx`                  | Terminal-style tabbed controls, preset cards, and the field renderers.                                   |
-| `components/PresetPreview.tsx`                 | Canvas sketch of a preset's formation, glyphs, and colors for its card.                                  |
-| `config/controls.ts`                           | Declarative control sections: config key, widget kind, range, and visibility rule.                       |
-| `config/initialConfig.ts`, `config/presets.ts` | Defaults, grouped presets; every preset starts from the defaults.                                        |
-| `config/constants.ts`                          | Glyph strings, selectable options, direction vectors, and renderer budgets.                              |
-| `config/configState.ts`                        | Stored-config parsing, defaults, numeric range normalization, and preset application.                    |
-| `utils/persist.ts`                             | Debounced storage writes, duplicate-write suppression, flush, and write-error results.                   |
-| `engine/matrixRain.js`                         | Shared WebGPU/WebGL2 renderer, shader effects, reveal masks, pointer input, and cleanup.                 |
-| `utils/exportHtml.ts`, `config/enginePin.ts`   | Standalone document generation and the Three.js CDN version pin.                                         |
-| `utils/exportDelivery.ts`, `utils/editorUx.ts` | Export delivery, stored panel visibility, keyboard shortcuts, and editor notices.                        |
-| `utils/revealImage.ts`                         | Downscales an uploaded reveal image to a small JPEG data URL.                                            |
-| `utils/random.ts`                              | Mutate: changes 3 to 5 visible controls, keeps ordered speed, trail, and depth ranges.                   |
-| `server.mjs`                                   | Local serving of an existing `dist/` build. GitHub Pages does not use this server.                       |
+| Path                                           | Responsibility                                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `App.tsx`                                      | Configuration state, side panel, idle fade, shortcuts, undo history, preset tour, reveal upload, copying and downloading the export. |
+| `components/ParticleCanvas.tsx`                | Canvas and engine-controller lifecycle. Configuration updates keep the controller mounted.                                           |
+| `components/ControlPanel.tsx`                  | Terminal-style tabbed controls, preset cards, and the field renderers.                                                               |
+| `components/PresetPreview.tsx`                 | Canvas sketch of a preset's formation, glyphs, and colors for its card.                                                              |
+| `config/controls.ts`                           | Declarative control sections: config key, widget kind, range, and visibility rule.                                                   |
+| `config/initialConfig.ts`, `config/presets.ts` | Defaults, grouped presets; every preset starts from the defaults.                                                                    |
+| `config/constants.ts`                          | Glyph strings, selectable options, direction vectors, and renderer budgets.                                                          |
+| `config/configState.ts`                        | Stored-config parsing, defaults, numeric range normalization, and preset application.                                                |
+| `utils/persist.ts`                             | Debounced storage writes, duplicate-write suppression, flush, and write-error results.                                               |
+| `engine/matrixRain.js`                         | Shared WebGPU/WebGL2 renderer, shader effects, reveal masks, pointer input, and cleanup.                                             |
+| `utils/exportHtml.ts`, `config/enginePin.ts`   | Standalone document generation and the Three.js CDN version pin.                                                                     |
+| `utils/editorUx.ts`                            | Stored panel visibility, keyboard shortcuts, and editor notices.                                                                     |
+| `utils/revealImage.ts`                         | Downscales an uploaded reveal image to a small JPEG data URL.                                                                        |
+| `utils/random.ts`                              | Mutate: changes 3 to 5 visible controls, keeps ordered speed, trail, and depth ranges.                                               |
+| `server.mjs`                                   | Local serving of an existing `dist/` build. Neither published site uses this server.                                                 |
 
 ## Configuration and persistence
 
