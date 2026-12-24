@@ -9,6 +9,7 @@
     "build": "vite build",
     "start": "node server.mjs",
     "preview": "vite preview",
+    "publish:site": "vite build && pnpm dlx wrangler@4.177.0 deploy",
     "test": "node --test",
     "deadcode": "knip --no-progress",
     "typecheck": "tsc --noEmit",

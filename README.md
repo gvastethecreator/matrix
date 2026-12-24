@@ -2,7 +2,7 @@
 
 Interactive Matrix digital-rain editor with WebGPU, WebGL2, and standalone HTML export.
 
-[Open the live demo](https://gvastethecreator.github.io/matrix/).
+[Open the live demo](https://matrix.gvaste.dev/).
 
 ## Use the editor
 
@@ -54,7 +54,19 @@ The scripts in `package.json` are the command source of truth. VS Code tasks exp
 
 See the [contributor architecture overview](docs/ARCHITECTURE.md) for module ownership and supported boundaries.
 
+## Deploy
+
+The editor lives at `https://matrix.gvaste.dev/` as the Cloudflare Worker `matrix`, which only serves `dist/` (see `wrangler.jsonc`). Publish it by hand with a signed-in Wrangler:
+
+```sh
+pnpm publish:site
+```
+
+`public/_headers` sets the cache headers of that site.
+
 ## GitHub Pages
+
+GitHub Pages keeps a mirror at `https://gvastethecreator.github.io/matrix/`.
 
 Pushes to `main` deploy through `.github/workflows/pages.yml`. You can also select **Run workflow** in Actions. The single job installs the locked dependencies, runs `pnpm build --base=/matrix/`, and publishes `dist/`. Pages serves static files and does not run `server.mjs`.
 

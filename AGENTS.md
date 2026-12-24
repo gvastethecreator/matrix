@@ -11,7 +11,7 @@ Browser-only Matrix digital-rain editor. Keep the existing stack and the pnpm ve
 
 ## Boundaries
 
-- Tickets are local-only under `.scratch/matrix/issues/`, never `docs/`. Do not open GitHub Issues or enable Actions unless asked. The existing Pages deployment is authorized.
+- Tickets are local-only under `.scratch/matrix/issues/`, never `docs/`. Do not open GitHub Issues or enable Actions unless asked. The existing Pages deployment is authorized. The main site is `matrix.gvaste.dev`; publish it with `pnpm publish:site` only when asked.
 - Logs go under ignored `logs/`.
 - Preserve `grow`, `attract`, `repel`, `swirl`, and splash.
 - Keep `matrix_config` and `matrix_ui_visible` stable.
