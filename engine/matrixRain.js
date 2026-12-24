@@ -1290,7 +1290,9 @@ export function runMatrixAnimation(THREE, canvas, initialConfig, tables) {
     streamData[o + 1] = progress * streamTravel(o);
   };
 
-  const initStreams = function (intro) {
+  const initStreams = function (firstLoad) {
+    // Flat rain falls into an empty screen. A formation starts full: its slow paths would leave it dark for seconds.
+    const intro = firstLoad && config.formation === 'curtain';
     const trail = Math.min(SLOT_STRIDE, MAX_GLYPHS, Math.max(1, Math.floor(config.maxTrailLength)));
     const shortest = Math.min(trail, Math.max(1, Math.floor(config.minTrailLength)));
     streamCount = Math.min(Math.max(1, Math.floor(config.numColumns)), Math.floor(MAX_GLYPHS / trail), MAX_STREAMS);
@@ -1660,5 +1662,5 @@ export function runMatrixAnimation(THREE, canvas, initialConfig, tables) {
     animationFrameId = requestAnimationFrame(animate);
     return renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
   });
-  return { update: update, destroy: destroy, resize: resize, ready: whenReady };
+  return { update: update, destroy: destroy, ready: whenReady };
 }
