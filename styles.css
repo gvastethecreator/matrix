@@ -129,7 +129,7 @@ body,
 
 .mx-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   margin: 0 12px;
   padding: 4px;
@@ -142,9 +142,9 @@ body,
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  padding: 6px 8px;
+  padding: 6px;
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--mx-dim);
   border-radius: 4px;
@@ -170,7 +170,7 @@ body,
 
 .mx-mutate {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
   gap: 10px;
   margin: 8px 12px 0;
@@ -585,6 +585,7 @@ body,
 
 .mx-button:disabled {
   cursor: default;
+  opacity: 0.45;
 }
 
 .mx-button-primary {
@@ -596,7 +597,13 @@ body,
   background: var(--mx-accent-hover);
 }
 
+.mx-button[aria-pressed='true'] {
+  color: var(--mx);
+  background: var(--mx-tint);
+}
+
 .mx-button-primary:disabled {
+  opacity: 1;
   color: var(--mx);
   background: var(--mx-tint);
 }
@@ -626,13 +633,9 @@ body,
 }
 
 .mx-preset-view {
-  display: flex;
-  justify-content: space-between;
-  height: 32px;
-  padding: 0 8px;
-  overflow: hidden;
-  font-size: 16px;
-  line-height: 32px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 156 / 64;
   border-radius: 4px;
 }
 
@@ -677,4 +680,33 @@ body,
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--mx-dim);
+}
+
+/* Names the preset for a moment while the panel is hidden. */
+.mx-nameplate {
+  position: fixed;
+  bottom: 24px;
+  left: 28px;
+  z-index: 20;
+  font-family: 'Share Tech Mono', ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mx-text);
+  text-shadow: 0 0 12px #000;
+  pointer-events: none;
+  animation: mx-nameplate 2.6s ease-out forwards;
+}
+
+@keyframes mx-nameplate {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }

@@ -3,6 +3,7 @@ import {
   colorModes,
   fontFamilies,
   fontWeights,
+  formations,
   glyphSets,
   mouseEffects,
   palettes,
@@ -33,6 +34,8 @@ const range = (key: KeysOf<number>, label: string, min: number, max: number, ste
 const toggle = (key: KeysOf<boolean>, label: string, when?: Visible['when']) =>
   ({ kind: 'toggle', key, label, when }) as const;
 
+const deep = (c: Config) => c.useZAxis || c.formation !== 'curtain';
+const shaped = (c: Config) => c.formation !== 'curtain';
 const imageOrCamera = (c: Config) => c.revealSource !== 'text';
 
 // The panel renders these sections in order; presets live in their own tab outside this list.
@@ -89,6 +92,16 @@ export const sections: readonly Section[] = [
     ],
   },
   {
+    id: 'shape',
+    title: 'Shape',
+    controls: [
+      { kind: 'choice', key: 'formation', label: 'Formation', options: formations },
+      range('shapeSize', 'Size', 0.4, 2, 0.01, shaped),
+      range('shapeTwist', 'Twist', -1.5, 1.5, 0.01, shaped),
+      range('shapeSpin', 'Turn', -1, 1, 0.01, shaped),
+    ],
+  },
+  {
     id: 'motion',
     title: 'Motion',
     controls: [
@@ -96,6 +109,7 @@ export const sections: readonly Section[] = [
       { kind: 'choice', key: 'streamMovement', label: 'Path', options: streamMovements },
       range('movementAmplitude', 'Amplitude', 0, 100, 1, (c) => c.streamMovement !== 'linear'),
       range('movementFrequency', 'Frequency', 0.01, 2, 0.01, (c) => c.streamMovement !== 'linear'),
+      range('gust', 'Gusts', 0, 1, 0.01),
       range('minSpeed', 'Min speed', 0.1, 30, 0.1),
       range('maxSpeed', 'Max speed', 1, 50, 0.1),
       range('minTrailLength', 'Min trail', 1, 50, 1),
@@ -113,7 +127,8 @@ export const sections: readonly Section[] = [
       range('minZ', 'Near', -200, 100, 1, (c) => c.useZAxis),
       range('maxZ', 'Far', 0, 1000, 1, (c) => c.useZAxis),
       range('depthLayers', 'Layers', 0, 6, 1, (c) => c.useZAxis),
-      range('depthOfField', 'Depth blur', 0, 1, 0.01, (c) => c.useZAxis),
+      range('depthOfField', 'Depth blur', 0, 1, 0.01, deep),
+      range('focusDepth', 'Focus', 0, 1, 0.01, deep),
       range('cameraDrift', 'Camera drift', 0, 1, 0.01),
     ],
   },
@@ -125,10 +140,13 @@ export const sections: readonly Section[] = [
       { kind: 'color', key: 'glowColor', label: 'Bloom tint', when: (c) => c.useGlow },
       range('glowIntensity', 'Intensity', 0, 10, 0.1, (c) => c.useGlow),
       range('bloomRadius', 'Spread', 0, 1, 0.01, (c) => c.useGlow),
+      range('lightSweep', 'Light sweep', 0, 1, 0.01),
       range('chromaticAberration', 'Aberration', 0, 1, 0.01),
+      range('crtCurve', 'CRT glass', 0, 1, 0.01),
       range('scanlines', 'Scanlines', 0, 1, 0.01),
       range('vignette', 'Vignette', 0, 1, 0.01),
       range('grain', 'Grain', 0, 1, 0.01),
+      toggle('adaptiveQuality', 'Auto quality'),
       toggle('useGhosting', 'Ghosting'),
       range('ghostingIntensity', 'Persistence', 0, 0.99, 0.01, (c) => c.useGhosting),
     ],

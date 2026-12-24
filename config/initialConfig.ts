@@ -2,7 +2,7 @@ import type { Config } from '../types.ts';
 
 export const initialConfig: Config = {
   // General
-  numColumns: 260,
+  numColumns: 420,
   glyphSet: 'film',
   customGlyphSet: '01',
   message: '',
@@ -11,7 +11,7 @@ export const initialConfig: Config = {
   revealInvert: false,
 
   // Appearance
-  fontSize: 16,
+  fontSize: 18,
   fontFamily: 'monospace',
   fontWeight: 'normal',
   backgroundColor: '#000000',
@@ -21,7 +21,7 @@ export const initialConfig: Config = {
   leaderColor: '#c8ffc8',
   palette: 'synthwave',
 
-  fadeOutSpeed: 0.1,
+  fadeOutSpeed: 0.25,
   characterSpacing: 1.0,
   baseRotation: 0,
   rotationSpeed: 0,
@@ -30,7 +30,7 @@ export const initialConfig: Config = {
   // Glow Effect
   useGlow: true,
   glowColor: '#33ff77',
-  glowIntensity: 1.5,
+  glowIntensity: 1.8,
 
   // Ghosting Effect
   useGhosting: false,
@@ -38,10 +38,13 @@ export const initialConfig: Config = {
 
   // Post-processing
   bloomRadius: 0.7,
-  chromaticAberration: 0.2,
-  scanlines: 0.15,
-  vignette: 0.55,
-  grain: 0.12,
+  chromaticAberration: 0.1,
+  scanlines: 0.08,
+  crtCurve: 0,
+  lightSweep: 0.25,
+  adaptiveQuality: true,
+  vignette: 0.45,
+  grain: 0.1,
 
   // Behavior
   minSpeed: 2,
@@ -54,14 +57,22 @@ export const initialConfig: Config = {
   streamMovement: 'linear',
   movementAmplitude: 10,
   movementFrequency: 0.1,
+  gust: 0.15,
+
+  // Formation
+  formation: 'curtain',
+  shapeSize: 1,
+  shapeTwist: 1,
+  shapeSpin: 0.08,
 
   // 3D Effect
   useZAxis: true,
-  perspective: 150,
-  minZ: 0,
-  maxZ: 50,
+  perspective: 480,
+  minZ: -160,
+  maxZ: 800,
   depthLayers: 0,
-  depthOfField: 0.5,
+  depthOfField: 0.35,
+  focusDepth: 0.15,
   cameraDrift: 0.35,
 
   // Audio

@@ -16,6 +16,9 @@ test('ARC-03 valid export includes canvas and Three pin', () => {
   const html = generateStandaloneHtml(factoryConfig(), stub);
   assert.equal(html.includes('id="matrix-canvas"'), true);
   assert.equal(html.includes(`three@${THREE_MODULE_VERSION}`), true);
+  assert.equal(html.includes('fonts.googleapis.com'), false, 'system fonts need no request');
+  const crt = generateStandaloneHtml({ ...factoryConfig(), fontFamily: 'VT323' }, stub);
+  assert.equal(crt.includes('fonts.googleapis.com/css2?family=VT323'), true);
 });
 
 test('PERF-06 export JSON is compact and parseable', () => {

@@ -3,6 +3,7 @@ import type {
   MouseEffect,
   StreamDirection,
   StreamMovement,
+  Formation,
   ColorMode,
   PaletteName,
   RevealSource,
@@ -17,6 +18,11 @@ export const GLYPH_SET_TABLE: Record<Exclude<GlyphSet, 'custom'>, string> = {
   runes: 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',
   greek: 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω',
   math: '∀∂∃∄∅∇∈∉∋∌∎∏∐∑−∓∔∕∖∗∘∙√∛∜∝∞∟∠∡∢∣∤∥∦∧∨∩∪∫∬∮',
+  kanji: '夢幻電脳水火風雷空雨月星光影心魂龍虎道無限零壱弐参真理記憶覚醒世界',
+  genome: 'ATCGATCGU',
+  braille: '⠁⠃⠇⠏⠟⠿⡿⣿⣷⣶⣤⣀⢀⢠⢰⢸⣸⣹⡇⠶⠛⠭⠪⠕⢕⡪',
+  blocks: '░▒▓█▀▄▌▐▖▗▘▝▚▞',
+  stars: '·∙•✦✧⋆✶✷✸✹✺✵⁕',
   emojis: '😂👍❤️😊🤔🔥🎉✨💯✅',
 };
 
@@ -43,10 +49,16 @@ export const glyphSets: readonly GlyphSet[] = [
   'runes',
   'greek',
   'math',
+  'kanji',
+  'genome',
+  'braille',
+  'blocks',
+  'stars',
   'emojis',
   'custom',
 ];
-export const mouseEffects: readonly MouseEffect[] = ['grow', 'attract', 'repel', 'swirl', 'none'];
+export const mouseEffects: readonly MouseEffect[] = ['grow', 'attract', 'repel', 'swirl', 'light', 'none'];
+export const formations: readonly Formation[] = ['curtain', 'tunnel', 'vortex', 'globe', 'helix', 'funnel', 'ocean'];
 
 export const fontFamilies: readonly string[] = [
   'monospace',
@@ -92,6 +104,11 @@ export const palettes: Record<PaletteName, readonly [string, string, string]> = 
   toxic: ['#00ff9c', '#39ff14', '#c6ff00'],
   gold: ['#b8860b', '#ffd700', '#fff4b0'],
   blood: ['#5c0000', '#c1121f', '#ff8a8a'],
+  aurora: ['#00e08a', '#2fd6e8', '#b44cff'],
+  sakura: ['#d6336c', '#ff8fb3', '#ffc2d6'],
+  plasma: ['#5a189a', '#f72585', '#ffd166'],
+  abyss: ['#00427a', '#00a6c8', '#9ef3ff'],
+  bone: ['#6b6459', '#c9bfae', '#fff8e7'],
 };
 
 // Lookup data the shared engine receives as its `tables` argument; the export serializes it beside the engine text.

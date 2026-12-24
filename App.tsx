@@ -2,16 +2,28 @@ import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import type { Config } from './types';
 import ParticleCanvas from './components/ParticleCanvas';
 import engineSource from './engine/matrixRain.js?raw';
-import { applyPreset, UI_VISIBLE_STORAGE_KEY } from './config/configState';
+import { applyPreset, factoryConfig, UI_VISIBLE_STORAGE_KEY } from './config/configState';
+import { presetGroups, presets } from './config/presets';
 import { generateStandaloneHtml } from './utils/exportHtml';
 import { decideExportDelivery, downloadExportFilename } from './utils/exportDelivery';
 import { createPersistScheduler, loadConfig } from './utils/persist';
 import ControlPanel from './components/ControlPanel';
-import { customGlyphNotice, isPanelToggleKey, persistErrorMessage, readUiVisible } from './utils/editorUx';
+import { customGlyphNotice, editorShortcut, persistErrorMessage, readUiVisible, type Shortcut } from './utils/editorUx';
+import { mutateConfig } from './utils/random';
 import { readRevealImage } from './utils/revealImage';
 
 // Controls fade out after this long without input, unless the pointer or focus is inside the panel.
 const IDLE_MS = 2500;
+
+const TOUR_MS = 14_000;
+const HISTORY_LIMIT = 50;
+// Stepping and touring skip presets that would ask for the camera or microphone.
+const steppable = Object.keys(presets).filter((name) => !presetGroups.live.includes(name));
+
+const toggleFullscreen = () => {
+  const change = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  change.catch((error: unknown) => console.warn('Fullscreen unavailable:', error));
+};
 
 const copyText = async (text: string) => {
   try {
@@ -78,6 +90,10 @@ const App: React.FC = () => {
   const [idle, setIdle] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'loading' | 'success' | 'downloaded' | 'error'>('idle');
   const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const history = useRef<Config[]>([]);
+  const [canUndo, setCanUndo] = useState(false);
+  const [mutation, setMutation] = useState<string[]>([]);
+  const [touring, setTouring] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,16 +118,6 @@ const App: React.FC = () => {
   }, [isUiVisible]);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!isPanelToggleKey(event)) return;
-      event.preventDefault();
-      setIsUiVisible((visible) => !visible);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const wake = () => {
       setIdle(false);
@@ -131,9 +137,65 @@ const App: React.FC = () => {
     };
   }, []);
 
-  const applyNamedPreset = useCallback((presetName: string) => {
-    setConfig((prev) => applyPreset(prev, presetName));
+  // Whole-look changes can be undone; single controls reset with a double click.
+  const replaceConfig = (next: Config, changed: string[] = []) => {
+    history.current = [...history.current.slice(1 - HISTORY_LIMIT), config];
+    setCanUndo(true);
+    setMutation(changed);
+    setConfig(next);
+  };
+  const stepPreset = (offset: number) => {
+    const current = steppable.indexOf(config.preset ?? '');
+    const start = current < 0 && offset < 0 ? 0 : current;
+    replaceConfig(applyPreset(config, steppable[(start + offset + steppable.length) % steppable.length]));
+  };
+  const mutate = () => {
+    setTouring(false);
+    const result = mutateConfig(config);
+    replaceConfig(result.config, result.changed);
+  };
+  const undo = () => {
+    const previous = history.current.pop();
+    if (!previous) return;
+    setTouring(false);
+    setCanUndo(history.current.length > 0);
+    setMutation([]);
+    setConfig(previous);
+  };
+  const actions: Record<Shortcut, () => void> = {
+    panel: () => setIsUiVisible((visible) => !visible),
+    next: () => stepPreset(1),
+    previous: () => stepPreset(-1),
+    mutate,
+    undo,
+    fullscreen: toggleFullscreen,
+    tour: () => setTouring((on) => !on),
+  };
+  // The listeners below stay mounted and always call the latest closures.
+  const actionsRef = useRef(actions);
+  useEffect(() => {
+    actionsRef.current = actions;
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const shortcut = editorShortcut(event);
+      // Holding a key must not race through presets;
+      if (!shortcut || event.repeat) return;
+      event.preventDefault();
+      actionsRef.current[shortcut]();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    if (!touring) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) actionsRef.current.next();
+    }, TOUR_MS);
+    return () => clearInterval(timer);
+  }, [touring]);
 
   const pickRevealImage = useCallback(() => imageInputRef.current?.click(), []);
 
@@ -199,6 +261,12 @@ const App: React.FC = () => {
         </button>
       )}
 
+      {!isUiVisible && (
+        <p key={config.preset ?? 'custom'} className="mx-nameplate" aria-live="polite">
+          {config.preset ?? 'custom'}
+        </p>
+      )}
+
       <aside
         ref={panelRef}
         aria-label="Controles de Matrix"
@@ -208,7 +276,18 @@ const App: React.FC = () => {
         <ControlPanel
           config={config}
           setConfig={setConfig}
-          applyPreset={applyNamedPreset}
+          applyPreset={(name) => {
+            setTouring(false);
+            replaceConfig(applyPreset(config, name));
+          }}
+          mutation={mutation}
+          onMutate={mutate}
+          onReset={() => replaceConfig(factoryConfig())}
+          canUndo={canUndo}
+          onUndo={undo}
+          touring={touring}
+          onToggleTour={actions.tour}
+          onFullscreen={toggleFullscreen}
           pickRevealImage={pickRevealImage}
           onClose={() => setIsUiVisible(false)}
         />

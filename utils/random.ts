@@ -5,8 +5,8 @@ import { paletteNames, sections, type Control } from '../config/controls.ts';
 
 type Random = () => number;
 
-// Controls that would ask for the camera or microphone, or wipe typed text, never mutate on their own.
-const SKIPPED = new Set<string>(['revealSource', 'audioReactive', 'message', 'customGlyphSet']);
+// Controls that would ask for the camera or microphone, wipe typed text, or change nothing visible never mutate.
+const SKIPPED = new Set<string>(['revealSource', 'audioReactive', 'message', 'customGlyphSet', 'adaptiveQuality']);
 
 const pick = <T>(items: readonly T[], random: Random): T => items[Math.floor(random() * items.length)];
 

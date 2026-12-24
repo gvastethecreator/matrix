@@ -10,15 +10,31 @@ export const customGlyphNotice = (config: Pick<Config, 'glyphSet' | 'customGlyph
   return 'El charset personalizado está vacío. Se usará un marcador hasta que añadas glifos.';
 };
 
-type ToggleKeyEvent = Pick<KeyboardEvent, 'key' | 'target' | 'ctrlKey' | 'metaKey' | 'altKey'>;
+export type Shortcut = 'panel' | 'next' | 'previous' | 'mutate' | 'undo' | 'fullscreen' | 'tour';
 
-// Escape always toggles the panel; H does too unless the user is typing or pressing a shortcut chord.
-export const isPanelToggleKey = (event: ToggleKeyEvent): boolean => {
-  if (event.key === 'Escape') return true;
-  if (event.key.toLowerCase() !== 'h' || event.ctrlKey || event.metaKey || event.altKey) return false;
+const SHORTCUTS: Record<string, Shortcut> = {
+  h: 'panel',
+  m: 'mutate',
+  z: 'undo',
+  f: 'fullscreen',
+  t: 'tour',
+  arrowright: 'next',
+  arrowleft: 'previous',
+};
+
+type ShortcutEvent = Pick<KeyboardEvent, 'key' | 'target' | 'ctrlKey' | 'metaKey' | 'altKey'>;
+
+// Escape always toggles the panel. The other keys stand down while the user types or presses a shortcut
+// chord, and the arrows also leave sliders, chips and tabs alone.
+export const editorShortcut = (event: ShortcutEvent): Shortcut | null => {
+  if (event.key === 'Escape') return 'panel';
+  const shortcut = SHORTCUTS[event.key.toLowerCase()];
+  if (!shortcut || event.ctrlKey || event.metaKey || event.altKey) return null;
   const target = event.target as Element | null;
-  // Sliders, switches and chips keep focus after a click; only text entry should swallow H.
-  return !target?.closest?.(
-    'textarea, select, [contenteditable="true"], input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"])',
-  );
+  // Sliders, switches and chips keep focus after a click; only text entry should swallow letters.
+  const busy =
+    shortcut === 'next' || shortcut === 'previous'
+      ? 'textarea, select, [contenteditable="true"], input'
+      : 'textarea, select, [contenteditable="true"], input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"])';
+  return target?.closest?.(busy) ? null : shortcut;
 };

@@ -1,11 +1,10 @@
 import React, { useEffect, useId, useState } from 'react';
 import type { Config } from '../types';
-import { factoryConfig } from '../config/configState';
-import { GLYPH_SET_TABLE, palettes } from '../config/constants';
+import { palettes } from '../config/constants';
 import { paletteNames, sections, type Control } from '../config/controls';
 import { initialConfig } from '../config/initialConfig';
 import { presetGroups, presets } from '../config/presets';
-import { mutateConfig } from '../utils/random';
+import PresetPreview from './PresetPreview';
 
 type SetConfig = React.Dispatch<React.SetStateAction<Config>>;
 
@@ -13,6 +12,15 @@ interface ControlPanelProps {
   config: Config;
   setConfig: SetConfig;
   applyPreset: (name: string) => void;
+  /** Labels of the controls the last mutation changed. */
+  mutation: string[];
+  onMutate: () => void;
+  onReset: () => void;
+  canUndo: boolean;
+  onUndo: () => void;
+  touring: boolean;
+  onToggleTour: () => void;
+  onFullscreen: () => void;
   pickRevealImage: () => void;
   onClose: () => void;
 }
@@ -263,52 +271,35 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
   }
 };
 
-const glyphSample = (preset: Config) => {
-  const glyphs = Array.from(
-    preset.glyphSet === 'custom' ? preset.customGlyphSet || '01' : GLYPH_SET_TABLE[preset.glyphSet],
-  );
-  return Array.from({ length: 7 }, (_, i) => glyphs[(i * 5) % glyphs.length]);
-};
-
-const sampleColor = (preset: Config, i: number, count: number) => {
-  if (i === count - 1) return preset.leaderColor;
-  if (preset.colorMode === 'palette') return palettes[preset.palette][i % 3];
-  if (preset.colorMode === 'rainbow-stream') return `hsl(${(i * 360) / count}, 85%, 55%)`;
-  if (preset.colorMode === 'screen-gradient') return `hsl(${(i * 250) / count}, 80%, 50%)`;
-  return preset.glyphColor;
-};
-
-const PresetCard: React.FC<{ name: string; active: boolean; onApply: () => void }> = ({ name, active, onApply }) => {
-  const preset = { ...initialConfig, ...presets[name] };
-  const sample = glyphSample(preset);
-  return (
-    <button type="button" className="mx-preset" aria-pressed={active} onClick={onApply}>
-      <span className="mx-preset-view" style={{ background: preset.backgroundColor, fontFamily: preset.fontFamily }}>
-        {sample.map((char, i) => (
-          <span key={i} style={{ color: sampleColor(preset, i, sample.length) }}>
-            {char}
-          </span>
-        ))}
-      </span>
-      <span className="mx-preset-name">
-        {active ? '▶ ' : ''}
-        {name}
-      </span>
-    </button>
-  );
-};
+const PresetCard: React.FC<{ name: string; active: boolean; onApply: () => void }> = ({ name, active, onApply }) => (
+  <button type="button" className="mx-preset" aria-pressed={active} onClick={onApply}>
+    <PresetPreview preset={presets[name]} />
+    <span className="mx-preset-name">
+      {active ? '▶ ' : ''}
+      {name}
+    </span>
+  </button>
+);
 
 const PRESET_TAB = 'presets';
 
-const ControlPanel: React.FC<ControlPanelProps> = ({ config, setConfig, applyPreset, pickRevealImage, onClose }) => {
+const ControlPanel: React.FC<ControlPanelProps> = ({
+  config,
+  setConfig,
+  applyPreset,
+  mutation,
+  onMutate,
+  onReset,
+  canUndo,
+  onUndo,
+  touring,
+  onToggleTour,
+  onFullscreen,
+  pickRevealImage,
+  onClose,
+}) => {
   const [tab, setTab] = useState(PRESET_TAB);
   const [group, setGroup] = useState('all');
-  const [mutation, setMutation] = useState<string[]>([]);
-  const mutate = () => {
-    const result = mutateConfig(config);
-    setConfig(result.config);
-    setMutation(result.changed);
-  };
   const shownPresets = group === 'all' ? Object.keys(presets) : presetGroups[group];
   const tabs = [{ id: PRESET_TAB, title: 'Presets' }, ...sections];
   const section = sections.find((s) => s.id === tab);
@@ -323,6 +314,15 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ config, setConfig, applyPre
         </div>
         <div className="flex items-center gap-2">
           <kbd className="mx-kbd">H</kbd>
+          <button
+            type="button"
+            className="mx-icon"
+            onClick={onFullscreen}
+            aria-label="Pantalla completa (F)"
+            title="Pantalla completa (F)"
+          >
+            ⛶
+          </button>
           <button type="button" className="mx-icon" onClick={onClose} aria-label="Ocultar controles (H)" title="H">
             ×
           </button>
@@ -351,10 +351,13 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ config, setConfig, applyPre
         <button
           type="button"
           className="mx-button mx-button-primary"
-          onClick={mutate}
-          title="Change 3 to 5 random controls"
+          onClick={onMutate}
+          title="Change 3 to 5 random controls (M)"
         >
           &gt; mutate
+        </button>
+        <button type="button" className="mx-button" onClick={onUndo} disabled={!canUndo} title="Undo (Z)">
+          undo
         </button>
         <p aria-live="polite">
           {mutation.length ? (
@@ -405,8 +408,17 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ config, setConfig, applyPre
               ))}
             </div>
             <div className="mx-actions">
-              <button type="button" className="mx-button" onClick={() => setConfig(factoryConfig())}>
+              <button type="button" className="mx-button" onClick={onReset}>
                 &gt; factory reset
+              </button>
+              <button
+                type="button"
+                className="mx-button"
+                aria-pressed={touring}
+                onClick={onToggleTour}
+                title="Play every preset in turn (T)"
+              >
+                {touring ? '■ stop tour' : '> play tour'}
               </button>
             </div>
           </>

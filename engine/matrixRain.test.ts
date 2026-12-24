@@ -44,7 +44,7 @@ test('shared engine caps instances, updates trails, and advances by elapsed time
   let streams: Float32Array | undefined;
   let glyphsDrawn = 0;
   let disconnected = false;
-  const canvas = { clientWidth: 1280, clientHeight: 720, addEventListener() {}, removeEventListener() {} };
+  const canvas = { clientWidth: 1280, clientHeight: 720, style: {}, addEventListener() {}, removeEventListener() {} };
   class Renderer {
     backend = { isWebGPUBackend: true };
     init() {
@@ -110,6 +110,7 @@ test('shared engine caps instances, updates trails, and advances by elapsed time
     maxTrailLength: 200,
     minSpeed: 1,
     maxSpeed: 1,
+    gust: 0,
     useZAxis: false,
     glyphSet: 'custom',
     customGlyphSet: '❤️🔥',
