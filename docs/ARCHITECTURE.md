@@ -26,7 +26,9 @@ The editor and standalone exports run the same Three.js engine. React owns edito
 
 `App` owns the active `Config`. The panel sends changes to React; it does not own a second saved configuration. `configState` combines saved values with defaults and normalizes the numeric ranges it validates.
 
-The saved keys are `matrix_config` and `matrix_ui_visible`. Keep them stable. Persistence batches rapid edits, skips unchanged serialized values, and flushes pending changes during cleanup. Write failures are reported to the user. Custom glyph text uses a visible placeholder when empty or invalid.
+The editor saves settings in `matrix_config` and panel visibility in `matrix_ui_visible`. Keep them stable. Persistence batches rapid edits, skips unchanged serialized values, and flushes pending changes during cleanup. Write failures are reported to the user. Custom glyph text uses a visible placeholder when empty or invalid.
+
+Vite builds English at `/` and Spanish at `/es/` from one template. `utils/language.ts` supplies the metadata for both routes and stores explicit language choices in `matrix.language`. The editor changes the URL in place, preserving the query, fragment and undo history. `config/labels.ts` and `config/presets.ts` translate labels at the point of display. Preset keys and user-entered text stay unchanged in storage and exports.
 
 ## Rendering and export
 

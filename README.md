@@ -2,7 +2,7 @@
 
 Interactive Matrix digital-rain editor with WebGPU, WebGL2, and standalone HTML export.
 
-[Open the live demo](https://matrix.gvaste.dev/).
+[Open the editor](https://matrix.gvaste.dev/) or [open it in Spanish](https://matrix.gvaste.dev/es/). The editor follows your browser language until you choose EN or ES. Both languages share the same saved settings.
 
 ## Use the editor
 

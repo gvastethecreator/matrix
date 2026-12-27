@@ -1,16 +1,36 @@
+import type { Lang } from '../utils/language.ts';
 import type { Config } from '../types.ts';
 import { initialConfig } from './initialConfig.ts';
 
+// Only translate sample text when picking or previewing a preset. A saved message belongs to its author.
+const messages = {
+  'WAKE UP, NEO': 'DESPERTATE, NEO',
+  'FOLLOW THE WHITE RABBIT': 'SEGUÍ AL CONEJO BLANCO',
+  'THERE IS NO SPOON': 'NO HAY CUCHARA',
+  'HELLO WORLD': 'HOLA, MUNDO',
+  'SYSTEM FAILURE': 'ERROR DEL SISTEMA',
+};
+
+export function presetFor(name: string, lang: Lang) {
+  const config = presets[name];
+  if (lang === 'es' && config?.message)
+    return { ...config, message: messages[config.message as keyof typeof messages] };
+  return config;
+}
+
 // Every preset starts from the defaults, so applying one always gives the same look
 // no matter what was on screen before.
-const preset = (overrides: Partial<Config>): Config => ({ ...initialConfig, ...overrides });
+const preset = (overrides: Partial<Omit<Config, 'message'>> & { message?: keyof typeof messages }): Config => ({
+  ...initialConfig,
+  ...overrides,
+});
 
 // Flat, grid-locked text without parallax.
-const flat: Partial<Config> = { useZAxis: false, cameraDrift: 0, lightSweep: 0, focusDepth: 0 };
+const flat = { useZAxis: false, cameraDrift: 0, lightSweep: 0, focusDepth: 0 };
 // Turning 3D formations: evenly lit, in focus, and with short persistence so moving glyphs stay sharp.
-const world: Partial<Config> = { focusDepth: 0, lightSweep: 0, fadeOutSpeed: 0.5 };
+const world = { focusDepth: 0, lightSweep: 0, fadeOutSpeed: 0.5 };
 // Dark ink on a light page: no light effects.
-const paper: Partial<Config> = {
+const paper = {
   useGlow: false,
   vignette: 0,
   grain: 0,
@@ -20,7 +40,7 @@ const paper: Partial<Config> = {
   focusDepth: 0,
 };
 
-export const presets: Record<string, Config> = {
+const definitions = {
   // --- classic ---
   'Matrix Clásico': preset({}),
   'Despierta, Neo': preset({ ...flat, numColumns: 150, fontSize: 12, message: 'WAKE UP, NEO', glowIntensity: 1.6 }),
@@ -834,7 +854,71 @@ export const presets: Record<string, Config> = {
   }),
 };
 
-export const presetGroups: Record<string, string[]> = {
+export const presets: Record<string, Config> = definitions;
+
+// These keys are part of saved configurations. Only translate their display names.
+const names: Record<keyof typeof definitions, { en: string; es: string }> = {
+  'Matrix Clásico': { en: 'Classic Matrix', es: 'Matrix clásico' },
+  'Despierta, Neo': { en: 'Wake Up, Neo', es: 'Despertate, Neo' },
+  'Lluvia Densa': { en: 'Heavy Rain', es: 'Lluvia densa' },
+  'Fósforo Puro': { en: 'Pure Phosphor', es: 'Fósforo puro' },
+  'Caída Binaria': { en: 'Binary Rain', es: 'Caída binaria' },
+  'Terminal CRT': { en: 'CRT Terminal', es: 'Terminal CRT' },
+  Ámbar: { en: 'Amber', es: 'Ámbar' },
+  'Agujero de Gusano': { en: 'Wormhole', es: 'Agujero de gusano' },
+  Singularidad: { en: 'Singularity', es: 'Singularidad' },
+  Galaxia: { en: 'Galaxy', es: 'Galaxia' },
+  'Planeta Código': { en: 'Planet Code', es: 'Planeta Código' },
+  'Luna de Sangre': { en: 'Blood Moon', es: 'Luna de sangre' },
+  Genoma: { en: 'Genome', es: 'Genoma' },
+  'Océano de Datos': { en: 'Ocean of Data', es: 'Océano de datos' },
+  'Dunas de Neón': { en: 'Neon Dunes', es: 'Dunas de neón' },
+  Hiperespacio: { en: 'Hyperspace', es: 'Hiperespacio' },
+  'Foco Selectivo': { en: 'Selective Focus', es: 'Foco selectivo' },
+  Faro: { en: 'Beacon', es: 'Faro' },
+  Linterna: { en: 'Flashlight', es: 'Linterna' },
+  Monzón: { en: 'Monsoon', es: 'Monzón' },
+  'Nieve Estelar': { en: 'Stardust', es: 'Nieve estelar' },
+  Sakura: { en: 'Sakura', es: 'Sakura' },
+  Synthwave: { en: 'Synthwave', es: 'Synthwave' },
+  'Cyberpunk Neon': { en: 'Cyberpunk Neon', es: 'Neón cyberpunk' },
+  Brasas: { en: 'Embers', es: 'Brasas' },
+  Aurora: { en: 'Aurora', es: 'Aurora' },
+  'Oro Rúnico': { en: 'Runic Gold', es: 'Oro rúnico' },
+  Sangre: { en: 'Blood', es: 'Sangre' },
+  Arcoíris: { en: 'Rainbow', es: 'Arcoíris' },
+  Prisma: { en: 'Prism', es: 'Prisma' },
+  Velocidad: { en: 'Speed', es: 'Velocidad' },
+  'Lluvia de Caramelos': { en: 'Candy Rain', es: 'Lluvia de caramelos' },
+  'Código Zen': { en: 'Zen Code', es: 'Código zen' },
+  'Abismo 3D': { en: '3D Abyss', es: 'Abismo 3D' },
+  'Capas Profundas': { en: 'Deep Layers', es: 'Capas profundas' },
+  Túnel: { en: 'Tunnel', es: 'Túnel' },
+  Niebla: { en: 'Fog', es: 'Niebla' },
+  'Ola Binaria': { en: 'Binary Wave', es: 'Ola binaria' },
+  'Marea Digital': { en: 'Digital Tide', es: 'Marea digital' },
+  Tornado: { en: 'Tornado', es: 'Tornado' },
+  'Viento Lateral': { en: 'Crosswind', es: 'Viento lateral' },
+  Diagonal: { en: 'Diagonal', es: 'Diagonal' },
+  Serpientes: { en: 'Snakes', es: 'Serpientes' },
+  'Tormenta Glitch': { en: 'Glitch Storm', es: 'Tormenta glitch' },
+  'Glitch Total': { en: 'Total Glitch', es: 'Glitch total' },
+  'Señal Perdida': { en: 'Lost Signal', es: 'Señal perdida' },
+  'Caos de Datos': { en: 'Data Chaos', es: 'Caos de datos' },
+  Fantasma: { en: 'Ghost', es: 'Fantasma' },
+  'Sigue al Conejo': { en: 'Follow the Rabbit', es: 'Seguí al conejo' },
+  'No Hay Cuchara': { en: 'There Is No Spoon', es: 'No hay cuchara' },
+  'Hola Mundo': { en: 'Hello World', es: 'Hola, mundo' },
+  'Error del Sistema': { en: 'System Error', es: 'Error del sistema' },
+  Espejo: { en: 'Mirror', es: 'Espejo' },
+  Pulso: { en: 'Pulse', es: 'Pulso' },
+};
+export function presetName(key: string | undefined, lang: Lang) {
+  if (key && Object.hasOwn(names, key)) return names[key as keyof typeof names][lang];
+  return lang === 'es' ? 'personalizado' : 'custom';
+}
+
+export const presetGroups = {
   classic: [
     'Matrix Clásico',
     'Despierta, Neo',

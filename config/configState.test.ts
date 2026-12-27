@@ -41,6 +41,11 @@ test('ARC-08 known preset merges and records its name', () => {
   const next = applyPreset(factoryConfig(), 'Caída Binaria');
   assert.equal(next.preset, 'Caída Binaria');
   assert.equal(next.glyphSet, 'binary');
+  const spanish = applyPreset(next, 'Despierta, Neo', 'es');
+  assert.equal(spanish.preset, 'Despierta, Neo');
+  assert.equal(spanish.message, 'DESPERTATE, NEO');
+  assert.equal(applyPreset(next, 'Despierta, Neo', 'en').message, 'WAKE UP, NEO');
+  assert.equal(parseStoredConfig(JSON.stringify(spanish)).message, spanish.message);
 });
 
 test('ARC-08 unknown preset leaves the input unchanged', () => {

@@ -75,7 +75,7 @@ export const fontFamilies: readonly string[] = [
   'Fira Code',
 ];
 
-export const fontWeights: readonly string[] = ['normal', 'bold', '100', '300', '700', '900'];
+export const fontWeights = ['normal', 'bold', '100', '300', '700', '900'] as const;
 export const streamDirections: readonly StreamDirection[] = [
   'down',
   'up',

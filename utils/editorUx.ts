@@ -1,13 +1,20 @@
+import type { Lang } from './language.ts';
 import type { Config } from '../types.ts';
 
-export const persistErrorMessage = 'No se pudo guardar la configuración en este navegador.';
+export const persistErrorMessage: Record<Lang, string> = {
+  en: 'This browser couldn’t save your settings.',
+  es: 'No se pudo guardar la configuración en este navegador.',
+};
 
 export const readUiVisible = (raw: string | null): boolean => raw !== 'false';
 
-export const customGlyphNotice = (config: Pick<Config, 'glyphSet' | 'customGlyphSet'>): string | null => {
+export const customGlyphNotice = (config: Pick<Config, 'glyphSet' | 'customGlyphSet'>): Record<Lang, string> | null => {
   if (config.glyphSet !== 'custom') return null;
   if (config.customGlyphSet.trim()) return null;
-  return 'El charset personalizado está vacío. Se usará un marcador hasta que añadas glifos.';
+  return {
+    en: 'Your character set is empty. Type some characters to replace the placeholder.',
+    es: 'Escribí los caracteres que querés ver en la lluvia. Mientras tanto, vas a ver un símbolo de ejemplo.',
+  };
 };
 
 export type Shortcut = 'panel' | 'next' | 'previous' | 'mutate' | 'undo' | 'fullscreen' | 'tour';

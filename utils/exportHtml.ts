@@ -1,3 +1,5 @@
+import { presetName } from '../config/presets.ts';
+import type { Lang } from './language.ts';
 import type { Config } from '../types.ts';
 import { THREE_MODULE_VERSION } from '../config/enginePin.ts';
 import { engineTables } from '../config/constants.ts';
@@ -16,9 +18,11 @@ const fontLink = (family: string): string =>
     ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${WEB_FONTS[family]}&display=swap">`
     : '';
 
-export const generateStandaloneHtml = (config: Config, engineSource: string): string => {
+export const generateStandaloneHtml = (config: Config, engineSource: string, lang: Lang = 'en'): string => {
   if (!config || typeof config.numColumns !== 'number' || config.numColumns <= 0) {
-    return '<!-- ERROR: Configuración inválida. El número de columnas debe ser mayor que cero. -->';
+    return lang === 'es'
+      ? '<!-- ERROR: La cantidad de columnas tiene que ser mayor que cero. -->'
+      : '<!-- ERROR: The column count must be positive. -->';
   }
 
   const fullScript = `
@@ -34,18 +38,18 @@ export const generateStandaloneHtml = (config: Config, engineSource: string): st
             if (canvas) {
                 runMatrixAnimation(THREE, canvas, initialConfig, tables);
             } else {
-                console.error('Elemento Canvas no encontrado');
+                console.error('Canvas not found');
             }
         });
     `;
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Matrix Digital Rain - ${config.preset || 'Custom'}</title>
-    <meta name="description" content="Generated Matrix Digital Rain animation using Three.js">
+    <title>${lang === 'es' ? 'Lluvia digital de Matrix' : 'Matrix Digital Rain'} - ${presetName(config.preset, lang)}</title>
+    <meta name="description" content="${lang === 'es' ? 'Lluvia digital de Matrix creada con Three.js' : 'Generated Matrix Digital Rain animation using Three.js'}">
     ${fontLink(config.fontFamily)}
     <style>
         body { 
@@ -66,7 +70,7 @@ export const generateStandaloneHtml = (config: Config, engineSource: string): st
 </head>
 <body>
     <canvas id="matrix-canvas"></canvas>
-    <!-- Three.js fijado a la misma versión compatible que utiliza el editor. -->
+    <!-- Use the same Three.js version as the editor. -->
     <script type="module">
         ${fullScript}
     </script>

@@ -1,3 +1,4 @@
+import type { Label, Option } from './labels.ts';
 import type { Config } from '../types.ts';
 import {
   colorModes,
@@ -16,22 +17,22 @@ type KeysOf<T> = { [K in keyof Config]-?: Config[K] extends T ? K : never }[keyo
 
 export type Control = Visible &
   (
-    | { kind: 'range'; key: KeysOf<number>; label: string; min: number; max: number; step: number }
-    | { kind: 'toggle'; key: KeysOf<boolean>; label: string }
-    | { kind: 'choice'; key: KeysOf<string>; label: string; options: readonly string[] }
-    | { kind: 'select'; key: KeysOf<string>; label: string; options: readonly string[] }
-    | { kind: 'color'; key: KeysOf<string>; label: string }
-    | { kind: 'text'; key: KeysOf<string>; label: string; placeholder: string; multiline?: boolean }
+    | { kind: 'range'; key: KeysOf<number>; label: Label; min: number; max: number; step: number }
+    | { kind: 'toggle'; key: KeysOf<boolean>; label: Label }
+    | { kind: 'choice'; key: KeysOf<string>; label: Label; options: readonly Option[] }
+    | { kind: 'select'; key: KeysOf<string>; label: Label; options: readonly string[] }
+    | { kind: 'color'; key: KeysOf<string>; label: Label }
+    | { kind: 'text'; key: KeysOf<string>; label: Label; placeholder: Label; multiline?: boolean }
     | { kind: 'palette' }
     | { kind: 'direction' }
     | { kind: 'image' }
   );
 
-export type Section = { id: string; title: string; controls: readonly Control[] };
+export type Section = { id: string; title: Label; controls: readonly Control[] };
 
-const range = (key: KeysOf<number>, label: string, min: number, max: number, step: number, when?: Visible['when']) =>
+const range = (key: KeysOf<number>, label: Label, min: number, max: number, step: number, when?: Visible['when']) =>
   ({ kind: 'range', key, label, min, max, step, when }) as const;
-const toggle = (key: KeysOf<boolean>, label: string, when?: Visible['when']) =>
+const toggle = (key: KeysOf<boolean>, label: Label, when?: Visible['when']) =>
   ({ kind: 'toggle', key, label, when }) as const;
 
 const deep = (c: Config) => c.useZAxis || c.formation !== 'curtain';

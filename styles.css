@@ -142,7 +142,7 @@ body,
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
-  padding: 6px;
+  padding: 6px 4px;
   font-size: 11px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -177,10 +177,8 @@ body,
 }
 
 .mx-mutate p {
-  overflow: hidden;
   font-size: 10px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   color: var(--mx-dim);
 }
 
@@ -640,11 +638,8 @@ body,
 }
 
 .mx-preset-name {
-  overflow: hidden;
   padding: 0 2px;
   font-size: 11px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--mx-text);
 }
 
@@ -708,5 +703,47 @@ body,
   }
   100% {
     opacity: 0;
+  }
+}
+
+.mx-language {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  z-index: 50;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--mx-bg);
+  font:
+    14px 'Share Tech Mono',
+    monospace;
+}
+.mx-language a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 34px;
+  color: var(--mx-text);
+  border-radius: 4px;
+}
+.mx-language a:hover {
+  background: var(--mx-surface-hover);
+}
+.mx-language [aria-current] {
+  background: var(--mx-tint);
+  color: var(--mx);
+}
+@media (max-width: 480px) {
+  .mx-language {
+    left: auto;
+    right: 118px;
+    top: 10px;
+  }
+  .mx-language a {
+    width: 34px;
+  }
+  .mx-sub {
+    max-width: 130px;
   }
 }
