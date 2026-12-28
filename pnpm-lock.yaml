@@ -225,6 +225,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      trayserve:
+        specifier: 0.1.4
+        version: 0.1.4
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
@@ -1371,6 +1374,11 @@ packages:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
+  trayserve@0.1.4:
+    resolution: {integrity: sha512-89cx5KVvADuSyRPGv64xnYc46XjPIO082idpfQiBLfCm7QWEZKM2BUfsASEBNRggHat1qf62ZuYjWY3aN/VLWg==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -2226,6 +2234,8 @@ snapshots:
       picomatch: 4.0.7
 
   tinypool@2.2.0: {}
+
+  trayserve@0.1.4: {}
 
   tslib@2.9.1:
     optional: true

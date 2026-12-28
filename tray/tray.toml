@@ -1,0 +1,5 @@
+name = "matrix"
+id = "matrix"
+icon = "icon.ico"
+url = "http://127.0.0.1:20777/"
+start = ["pnpm", "run", "dev", "--port", "20777"]
