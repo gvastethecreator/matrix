@@ -1,6 +1,7 @@
 import type { Config } from '../types.ts';
 import { initialConfig } from './initialConfig.ts';
-import { presets } from './presets.ts';
+import type { Lang } from '../utils/language.ts';
+import { presetFor } from './presets.ts';
 
 export const CONFIG_STORAGE_KEY = 'matrix_config';
 export const UI_VISIBLE_STORAGE_KEY = 'matrix_ui_visible';
@@ -80,8 +81,8 @@ export const parseStoredConfig = (text: string | null): Config => {
 
 export const factoryConfig = (): Config => ({ ...initialConfig });
 
-export const applyPreset = (config: Config, name: string): Config => {
-  const preset = presets[name];
+export const applyPreset = (config: Config, name: string, lang: Lang = 'en'): Config => {
+  const preset = presetFor(name, lang);
   if (!preset) {
     return config;
   }

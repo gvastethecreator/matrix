@@ -3,7 +3,9 @@ import type { Config } from './types';
 import ParticleCanvas from './components/ParticleCanvas';
 import engineSource from './engine/matrixRain.js?raw';
 import { applyPreset, factoryConfig, UI_VISIBLE_STORAGE_KEY } from './config/configState';
-import { presetGroups, presets } from './config/presets';
+import { language, updateHead } from './utils/language';
+import { label, type Label } from './config/labels';
+import { presetGroups, presetName, presets } from './config/presets';
 import { generateStandaloneHtml } from './utils/exportHtml';
 import { createPersistScheduler, loadConfig } from './utils/persist';
 import ControlPanel from './components/ControlPanel';
@@ -70,23 +72,39 @@ const useFps = () => {
 // Own component so the twice-a-second update re-renders only this label.
 const Fps = () => <span>{useFps()} fps</span>;
 
+const storage = {
+  getItem(key: string) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem(key: string, value: string) {
+    localStorage.setItem(key, value);
+  },
+};
+const locale = language('matrix.language');
+const initialLang = locale.select(locale.initial);
+updateHead(initialLang);
+
 const App: React.FC = () => {
-  const [persistError, setPersistError] = useState<string | null>(null);
+  const [lang, setLang] = useState(initialLang);
+
+  const [persistError, setPersistError] = useState<typeof persistErrorMessage | null>(null);
   const [backend, setBackend] = useState<string | null>(null);
   const persist = useMemo(
-    () => createPersistScheduler(window.localStorage, (saved) => setPersistError(saved ? null : persistErrorMessage)),
+    () => createPersistScheduler(storage, (saved) => setPersistError(saved ? null : persistErrorMessage)),
     [],
   );
-  const [config, setConfig] = useState<Config>(() => loadConfig(window.localStorage));
-  const [isUiVisible, setIsUiVisible] = useState(() =>
-    readUiVisible(window.localStorage.getItem(UI_VISIBLE_STORAGE_KEY)),
-  );
+  const [config, setConfig] = useState<Config>(() => loadConfig(storage));
+  const [isUiVisible, setIsUiVisible] = useState(() => readUiVisible(storage.getItem(UI_VISIBLE_STORAGE_KEY)));
   const [idle, setIdle] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'loading' | 'success' | 'downloaded' | 'error'>('idle');
   const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const history = useRef<Config[]>([]);
   const [canUndo, setCanUndo] = useState(false);
-  const [mutation, setMutation] = useState<string[]>([]);
+  const [mutation, setMutation] = useState<Label[]>([]);
   const [touring, setTouring] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -105,7 +123,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(UI_VISIBLE_STORAGE_KEY, String(isUiVisible));
+      storage.setItem(UI_VISIBLE_STORAGE_KEY, String(isUiVisible));
     } catch {
       setPersistError(persistErrorMessage);
     }
@@ -132,7 +150,7 @@ const App: React.FC = () => {
   }, []);
 
   // Whole-look changes can be undone; single controls reset with a double click.
-  const replaceConfig = (next: Config, changed: string[] = []) => {
+  const replaceConfig = (next: Config, changed: Label[] = []) => {
     history.current = [...history.current.slice(1 - HISTORY_LIMIT), config];
     setCanUndo(true);
     setMutation(changed);
@@ -141,7 +159,7 @@ const App: React.FC = () => {
   const stepPreset = (offset: number) => {
     const current = steppable.indexOf(config.preset ?? '');
     const start = current < 0 && offset < 0 ? 0 : current;
-    replaceConfig(applyPreset(config, steppable[(start + offset + steppable.length) % steppable.length]));
+    replaceConfig(applyPreset(config, steppable[(start + offset + steppable.length) % steppable.length], lang));
   };
   const mutate = () => {
     setTouring(false);
@@ -201,7 +219,7 @@ const App: React.FC = () => {
       const revealImage = await readRevealImage(file);
       setConfig((prev) => ({ ...prev, revealSource: 'image', revealImage }));
     } catch {
-      setPersistError('No se pudo leer la imagen.');
+      setPersistError({ en: 'Couldn’t read the image.', es: 'No se pudo leer la imagen.' });
     }
   }, []);
 
@@ -209,7 +227,7 @@ const App: React.FC = () => {
     if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
     setCopyState('loading');
     try {
-      const html = generateStandaloneHtml(config, engineSource);
+      const html = generateStandaloneHtml(config, engineSource, lang);
       if (await copyText(html)) {
         setCopyState('success');
       } else {
@@ -222,11 +240,11 @@ const App: React.FC = () => {
       setCopyState('error');
       copyResetTimer.current = setTimeout(() => setCopyState('idle'), 3000);
     }
-  }, [config]);
+  }, [config, lang]);
 
   const handleDownloadHtml = useCallback(() => {
-    downloadHtml(generateStandaloneHtml(config, engineSource));
-  }, [config]);
+    downloadHtml(generateStandaloneHtml(config, engineSource, lang));
+  }, [config, lang]);
 
   const charsetNotice = customGlyphNotice(config);
   const fade = `transition-opacity duration-500 ${idle ? 'opacity-0' : 'opacity-100'}`;
@@ -239,13 +257,35 @@ const App: React.FC = () => {
         <ParticleCanvas config={config} onBackend={setBackend} />
       </div>
 
+      <nav className="mx-language" aria-label={label('Language', lang)}>
+        {(['en', 'es'] as const).map((code) => (
+          <a
+            key={code}
+            href={locale.href(code)}
+            hrefLang={code}
+            lang={code}
+            aria-label={code === 'es' ? 'Español' : 'English'}
+            aria-current={code === lang ? 'page' : undefined}
+            onClick={(event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              locale.select(code, true);
+              updateHead(code);
+              setLang(code);
+            }}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))}
+      </nav>
+
       <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={onRevealImage} />
 
       {!isUiVisible && (
         <button
           onClick={() => setIsUiVisible(true)}
-          aria-label="Mostrar controles (H)"
-          title="Mostrar controles (H)"
+          aria-label={label('Show controls (H)', lang)}
+          title={label('Show controls (H)', lang)}
           className={`mx-handle fixed top-4 right-4 z-40 ${fade}`}
         >
           &gt;_
@@ -254,22 +294,23 @@ const App: React.FC = () => {
 
       {!isUiVisible && (
         <p key={config.preset ?? 'custom'} className="mx-nameplate" aria-live="polite">
-          {config.preset ?? 'custom'}
+          {presetName(config.preset, lang)}
         </p>
       )}
 
       <aside
         ref={panelRef}
-        aria-label="Controles de Matrix"
+        aria-label={label('Matrix controls', lang)}
         inert={!isUiVisible}
         className={`mx-panel fixed inset-y-0 right-0 z-30 flex w-[22rem] max-w-[92vw] flex-col transition-[translate,opacity] duration-300 ease-out ${isUiVisible ? 'translate-x-0' : 'translate-x-full'} ${idle ? 'opacity-0' : 'opacity-100'}`}
       >
         <ControlPanel
+          lang={lang}
           config={config}
           setConfig={setConfig}
           applyPreset={(name) => {
             setTouring(false);
-            replaceConfig(applyPreset(config, name));
+            replaceConfig(applyPreset(config, name, lang));
           }}
           mutation={mutation}
           onMutate={mutate}
@@ -291,27 +332,29 @@ const App: React.FC = () => {
               aria-live="polite"
               className="mx-button mx-button-primary flex-1"
             >
-              {copyState === 'idle' && '> export html'}
-              {copyState === 'loading' && '> compiling...'}
-              {copyState === 'success' && '> copied to clipboard'}
-              {copyState === 'downloaded' && '> downloaded'}
-              {copyState === 'error' && '> error'}
+              {copyState === 'idle' && label('> export html', lang)}
+              {copyState === 'loading' && label('> compiling...', lang)}
+              {copyState === 'success' && label('> copied to clipboard', lang)}
+              {copyState === 'downloaded' && label('> downloaded', lang)}
+              {copyState === 'error' && label('> error', lang)}
             </button>
             <button onClick={handleDownloadHtml} className="mx-button">
-              &gt; descargar
+              &gt; {label('download', lang)}
             </button>
           </div>
           <p className="mx-status">
-            <span>{backend ?? 'booting'}</span>
+            <span>{backend ?? label('booting', lang)}</span>
             <Fps />
-            <span>{config.numColumns} streams</span>
+            <span>
+              {config.numColumns} {label('streams', lang)}
+            </span>
           </p>
         </footer>
       </aside>
 
       {charsetNotice && (
-        <div className="fixed top-8 left-1/2 z-40 max-w-[min(90vw,28rem)] -translate-x-1/2 rounded-md bg-amber-950/90 px-4 py-2 text-sm text-amber-100">
-          {charsetNotice}
+        <div className="fixed top-20 left-1/2 z-40 max-w-[min(90vw,28rem)] -translate-x-1/2 rounded-md bg-amber-950/90 px-4 py-2 text-sm text-amber-100">
+          {charsetNotice[lang]}
         </div>
       )}
 
@@ -320,9 +363,9 @@ const App: React.FC = () => {
           className="fixed bottom-8 left-1/2 z-[70] max-w-[min(90vw,32rem)] -translate-x-1/2 rounded-md bg-amber-950/95 px-4 py-3 text-sm text-amber-100"
           role="alert"
         >
-          <span>{persistError}</span>
+          <span>{persistError[lang]}</span>
           <button className="ml-4 font-bold text-white underline" onClick={() => setPersistError(null)}>
-            Cerrar
+            {label('Close', lang)}
           </button>
         </div>
       )}

@@ -10,19 +10,25 @@ const mimeTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
+  ['.jpg', 'image/jpeg'],
   ['.json', 'application/json; charset=utf-8'],
   ['.map', 'application/json; charset=utf-8'],
   ['.svg', 'image/svg+xml'],
 ]);
 
 if (!existsSync(path.join(root, 'index.html'))) {
-  throw new Error('No existe dist/index.html. Ejecuta `pnpm build` antes de iniciar.');
+  throw new Error('Missing dist/index.html. Run `pnpm build` first.');
 }
 
 createServer((request, response) => {
   const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
   const relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-  let filePath = path.resolve(root, relativePath || 'index.html');
+  if (relativePath === 'es') {
+    response.writeHead(301, { location: '/es/' + url.search });
+    response.end();
+    return;
+  }
+  let filePath = path.resolve(root, relativePath === 'es/' ? 'es/index.html' : relativePath || 'index.html');
   if (!filePath.startsWith(`${root}${path.sep}`) || !existsSync(filePath)) {
     filePath = path.join(root, 'index.html');
   }
@@ -33,5 +39,5 @@ createServer((request, response) => {
   });
   createReadStream(filePath).pipe(response);
 }).listen(port, host, () => {
-  console.log(`Matrix disponible en http://${host}:${port}`);
+  console.log(`Matrix available at http://${host}:${port}`);
 });

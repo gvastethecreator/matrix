@@ -3,17 +3,20 @@ import type { Config } from '../types';
 import { palettes } from '../config/constants';
 import { paletteNames, sections, type Control } from '../config/controls';
 import { initialConfig } from '../config/initialConfig';
-import { presetGroups, presets } from '../config/presets';
+import { label, optionName, type Label } from '../config/labels';
+import type { Lang } from '../utils/language';
+import { presetGroups, presetName, presets, presetFor } from '../config/presets';
 import PresetPreview from './PresetPreview';
 
 type SetConfig = React.Dispatch<React.SetStateAction<Config>>;
 
 interface ControlPanelProps {
+  lang: Lang;
   config: Config;
   setConfig: SetConfig;
   applyPreset: (name: string) => void;
   /** Labels of the controls the last mutation changed. */
-  mutation: string[];
+  mutation: Label[];
   onMutate: () => void;
   onReset: () => void;
   canUndo: boolean;
@@ -60,7 +63,6 @@ const Decoded: React.FC<{ text: string; className?: string }> = ({ text, classNa
   </span>
 );
 
-const words = (value: string) => value.replace(/-/g, ' ');
 const decimals = (step: number) => (step >= 1 ? 0 : (String(step).split('.')[1]?.length ?? 2));
 
 const ARROWS: Record<string, string> = {
@@ -75,12 +77,13 @@ const ARROWS: Record<string, string> = {
 };
 const COMPASS = ['up-left', 'up', 'up-right', 'left', null, 'right', 'down-left', 'down', 'down-right'] as const;
 
-const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; pickRevealImage: () => void }> = ({
-  control,
-  config,
-  setConfig,
-  pickRevealImage,
-}) => {
+const Field: React.FC<{
+  lang: Lang;
+  control: Control;
+  config: Config;
+  setConfig: SetConfig;
+  pickRevealImage: () => void;
+}> = ({ lang, control, config, setConfig, pickRevealImage }) => {
   const id = useId();
   const set = <K extends keyof Config>(key: K, value: Config[K]) => setConfig((prev) => ({ ...prev, [key]: value }));
 
@@ -91,7 +94,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
       return (
         <div className="mx-row">
           <label htmlFor={id} className="mx-label">
-            {control.label}
+            {label(control.label, lang)}
           </label>
           <input
             id={id}
@@ -102,7 +105,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
             step={control.step}
             value={value}
             style={{ '--fill': `${Math.min(100, Math.max(0, fill))}%` } as React.CSSProperties}
-            title="Double-click to reset"
+            title={label('Double-click to reset', lang)}
             onChange={(event) => set(control.key, Number(event.target.value))}
             onDoubleClick={() => set(control.key, initialConfig[control.key])}
           />
@@ -115,7 +118,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
     case 'toggle':
       return (
         <label className="mx-row mx-toggle">
-          <span className="mx-label">{control.label}</span>
+          <span className="mx-label">{label(control.label, lang)}</span>
           <input
             type="checkbox"
             checked={config[control.key]}
@@ -129,7 +132,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
     case 'choice':
       return (
         <fieldset className="mx-block">
-          <legend className="mx-label">{control.label}</legend>
+          <legend className="mx-label">{label(control.label, lang)}</legend>
           <div className="mx-chips">
             {control.options.map((option) => (
               <label key={option} className="mx-chip">
@@ -140,7 +143,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
                   checked={config[control.key] === option}
                   onChange={() => set(control.key, option as never)}
                 />
-                <span>{words(option)}</span>
+                <span>{optionName(option, lang)}</span>
               </label>
             ))}
           </div>
@@ -150,7 +153,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
       return (
         <div className="mx-row">
           <label htmlFor={id} className="mx-label">
-            {control.label}
+            {label(control.label, lang)}
           </label>
           <select
             id={id}
@@ -160,7 +163,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
           >
             {control.options.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {option === 'monospace' && lang === 'es' ? 'monoespaciada' : option}
               </option>
             ))}
           </select>
@@ -170,7 +173,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
       return (
         <div className="mx-row">
           <label htmlFor={id} className="mx-label">
-            {control.label}
+            {label(control.label, lang)}
           </label>
           <input
             id={id}
@@ -186,14 +189,14 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
       return (
         <div className="mx-block">
           <label htmlFor={id} className="mx-label">
-            {control.label}
+            {label(control.label, lang)}
           </label>
           {control.multiline ? (
             <textarea
               id={id}
               rows={2}
               className="mx-input"
-              placeholder={control.placeholder}
+              placeholder={label(control.placeholder, lang)}
               value={config[control.key]}
               onChange={(event) => set(control.key, event.target.value as never)}
             />
@@ -203,7 +206,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
               <input
                 id={id}
                 className="mx-input"
-                placeholder={control.placeholder}
+                placeholder={label(control.placeholder, lang)}
                 value={config[control.key]}
                 onChange={(event) => set(control.key, event.target.value as never)}
               />
@@ -214,7 +217,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
     case 'palette':
       return (
         <fieldset className="mx-block">
-          <legend className="mx-label">Palette</legend>
+          <legend className="mx-label">{label('Palette', lang)}</legend>
           <div className="mx-palettes">
             {paletteNames.map((name) => (
               <label key={name} className="mx-palette">
@@ -224,7 +227,7 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
                     <i key={color} style={{ background: color }} />
                   ))}
                 </span>
-                <span>{name}</span>
+                <span>{optionName(name, lang)}</span>
               </label>
             ))}
           </div>
@@ -233,15 +236,15 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
     case 'direction':
       return (
         <fieldset className="mx-block">
-          <legend className="mx-label">Flow</legend>
+          <legend className="mx-label">{label('Flow', lang)}</legend>
           <div className="mx-compass">
             {COMPASS.map((direction, i) =>
               direction ? (
-                <label key={direction} className="mx-chip" title={direction}>
+                <label key={direction} className="mx-chip" title={optionName(direction, lang)}>
                   <input
                     type="radio"
                     name={id}
-                    aria-label={direction}
+                    aria-label={optionName(direction, lang)}
                     checked={config.streamDirection === direction}
                     onChange={() => set('streamDirection', direction)}
                   />
@@ -259,11 +262,15 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
     case 'image':
       return (
         <div className="mx-block">
-          <span className="mx-label">Image</span>
+          <span className="mx-label">{label('Image', lang)}</span>
           <div className="mx-image">
-            {config.revealImage ? <img src={config.revealImage} alt="Reveal source" /> : <span>no signal</span>}
+            {config.revealImage ? (
+              <img src={config.revealImage} alt={label('Reveal source', lang)} />
+            ) : (
+              <span>{label('no signal', lang)}</span>
+            )}
             <button type="button" className="mx-button" onClick={pickRevealImage}>
-              &gt; load image
+              &gt; {label('load image', lang)}
             </button>
           </div>
         </div>
@@ -271,12 +278,17 @@ const Field: React.FC<{ control: Control; config: Config; setConfig: SetConfig; 
   }
 };
 
-const PresetCard: React.FC<{ name: string; active: boolean; onApply: () => void }> = ({ name, active, onApply }) => (
+const PresetCard: React.FC<{ lang: Lang; name: string; active: boolean; onApply: () => void }> = ({
+  lang,
+  name,
+  active,
+  onApply,
+}) => (
   <button type="button" className="mx-preset" aria-pressed={active} onClick={onApply}>
-    <PresetPreview preset={presets[name]} />
+    <PresetPreview preset={presetFor(name, lang)} />
     <span className="mx-preset-name">
       {active ? '▶ ' : ''}
-      {name}
+      {presetName(name, lang)}
     </span>
   </button>
 );
@@ -286,6 +298,7 @@ const PRESET_TAB = 'presets';
 const ControlPanel: React.FC<ControlPanelProps> = ({
   config,
   setConfig,
+  lang,
   applyPreset,
   mutation,
   onMutate,
@@ -299,9 +312,11 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState(PRESET_TAB);
-  const [group, setGroup] = useState('all');
+  type Group = keyof typeof presetGroups;
+  const groups: ('all' | Group)[] = ['all', ...(Object.keys(presetGroups) as Group[])];
+  const [group, setGroup] = useState<'all' | Group>('all');
   const shownPresets = group === 'all' ? Object.keys(presets) : presetGroups[group];
-  const tabs = [{ id: PRESET_TAB, title: 'Presets' }, ...sections];
+  const tabs = [{ id: PRESET_TAB, title: 'Presets' as const }, ...sections];
   const section = sections.find((s) => s.id === tab);
   const title = section ? section.title : 'Presets';
 
@@ -310,7 +325,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
       <header className="mx-header">
         <div>
           <Decoded text="MATRIX" className="mx-brand" />
-          <p className="mx-sub">rain control // {config.preset || 'custom'}</p>
+          <p className="mx-sub">
+            {label('rain control', lang)} // {presetName(config.preset, lang)}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <kbd className="mx-kbd">H</kbd>
@@ -318,18 +335,24 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             type="button"
             className="mx-icon"
             onClick={onFullscreen}
-            aria-label="Pantalla completa (F)"
-            title="Pantalla completa (F)"
+            aria-label={label('Fullscreen (F)', lang)}
+            title={label('Fullscreen (F)', lang)}
           >
             ⛶
           </button>
-          <button type="button" className="mx-icon" onClick={onClose} aria-label="Ocultar controles (H)" title="H">
+          <button
+            type="button"
+            className="mx-icon"
+            onClick={onClose}
+            aria-label={label('Hide controls (H)', lang)}
+            title="H"
+          >
             ×
           </button>
         </div>
       </header>
 
-      <nav className="mx-tabs" role="tablist" aria-label="Secciones">
+      <nav className="mx-tabs" role="tablist" aria-label={label('Sections', lang)}>
         {tabs.map((t, i) => (
           <button
             key={t.id}
@@ -342,7 +365,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             onClick={() => setTab(t.id)}
           >
             <span>{String(i).padStart(2, '0')}</span>
-            {t.title}
+            {label(t.title, lang)}
           </button>
         ))}
       </nav>
@@ -352,18 +375,29 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           type="button"
           className="mx-button mx-button-primary"
           onClick={onMutate}
-          title="Change 3 to 5 random controls (M)"
+          title={label('Change 3 to 5 random controls (M)', lang)}
         >
-          &gt; mutate
+          &gt; {label('mutate', lang)}
         </button>
-        <button type="button" className="mx-button" onClick={onUndo} disabled={!canUndo} title="Undo (Z)">
-          undo
+        <button
+          type="button"
+          className="mx-button"
+          onClick={onUndo}
+          disabled={!canUndo}
+          title={label('Undo (Z)', lang)}
+        >
+          {label('undo', lang)}
         </button>
         <p aria-live="polite">
           {mutation.length ? (
-            <Decoded text={`~ ${mutation.join(' · ').toLowerCase()}`} />
+            <Decoded
+              text={`~ ${mutation
+                .map((key) => label(key, lang))
+                .join(' · ')
+                .toLowerCase()}`}
+            />
           ) : (
-            'tweak a few random controls'
+            label('tweak a few random controls', lang)
           )}
         </p>
       </div>
@@ -376,7 +410,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
       >
         <h2 className="mx-title">
           <span aria-hidden="true">&gt; </span>
-          <Decoded text={title.toUpperCase()} />
+          <Decoded text={label(title, lang).toUpperCase()} />
           <span className="mx-caret" aria-hidden="true" />
         </h2>
 
@@ -386,6 +420,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             .map((control) => (
               <Field
                 key={'key' in control ? control.key : control.kind}
+                lang={lang}
                 control={control}
                 config={config}
                 setConfig={setConfig}
@@ -394,31 +429,37 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             ))
         ) : (
           <>
-            <div className="mx-chips mx-groups" role="radiogroup" aria-label="Preset groups">
-              {['all', ...Object.keys(presetGroups)].map((name) => (
+            <div className="mx-chips mx-groups" role="radiogroup" aria-label={label('Preset groups', lang)}>
+              {groups.map((name) => (
                 <label key={name} className="mx-chip">
                   <input type="radio" name="preset-group" checked={group === name} onChange={() => setGroup(name)} />
-                  <span>{name}</span>
+                  <span>{optionName(name, lang)}</span>
                 </label>
               ))}
             </div>
             <div className="mx-presets">
               {shownPresets.map((name) => (
-                <PresetCard key={name} name={name} active={config.preset === name} onApply={() => applyPreset(name)} />
+                <PresetCard
+                  lang={lang}
+                  key={name}
+                  name={name}
+                  active={config.preset === name}
+                  onApply={() => applyPreset(name)}
+                />
               ))}
             </div>
             <div className="mx-actions">
               <button type="button" className="mx-button" onClick={onReset}>
-                &gt; factory reset
+                &gt; {label('factory reset', lang)}
               </button>
               <button
                 type="button"
                 className="mx-button"
                 aria-pressed={touring}
                 onClick={onToggleTour}
-                title="Play every preset in turn (T)"
+                title={label('Play every preset in turn (T)', lang)}
               >
-                {touring ? '■ stop tour' : '> play tour'}
+                {label(touring ? '■ stop tour' : '> play tour', lang)}
               </button>
             </div>
           </>

@@ -1,6 +1,7 @@
 import type { Config } from '../types.ts';
 import { normalizeRange } from '../config/configState.ts';
 import { streamDirections } from '../config/constants.ts';
+import type { Label } from '../config/labels.ts';
 import { paletteNames, sections, type Control } from '../config/controls.ts';
 
 type Random = () => number;
@@ -68,7 +69,7 @@ const mutate = (control: Control, config: Config, random: Random): Partial<Confi
   }
 };
 
-const labelOf = (control: Control) =>
+const labelOf = (control: Control): Label =>
   'label' in control ? control.label : control.kind === 'direction' ? 'Flow' : 'Palette';
 
 /**
