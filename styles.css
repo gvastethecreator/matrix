@@ -707,10 +707,9 @@ body,
 }
 
 .mx-language {
-  position: fixed;
-  top: 8px;
-  left: 0;
-  z-index: 50;
+  position: relative;
+  justify-self: center;
+  margin-block: -6px;
   display: flex;
   color: #b5bdb8;
   font:
@@ -754,10 +753,6 @@ body,
   outline-offset: -6px;
 }
 @media (max-width: 480px) {
-  .mx-language {
-    left: auto;
-    right: 104px;
-  }
   .mx-sub {
     max-width: 130px;
   }
@@ -765,8 +760,5 @@ body,
 @media (max-width: 360px) {
   .mx-kbd {
     display: none;
-  }
-  .mx-language {
-    right: 78px;
   }
 }

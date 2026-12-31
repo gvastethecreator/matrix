@@ -257,28 +257,6 @@ const App: React.FC = () => {
         <ParticleCanvas config={config} onBackend={setBackend} />
       </div>
 
-      <nav className="mx-language" aria-label={label('Language', lang)}>
-        {(['en', 'es'] as const).map((code) => (
-          <a
-            key={code}
-            href={locale.href(code)}
-            hrefLang={code}
-            lang={code}
-            aria-label={code === 'es' ? 'Español' : 'English'}
-            aria-current={code === lang ? 'page' : undefined}
-            onClick={(event) => {
-              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              locale.select(code, true);
-              updateHead(code);
-              setLang(code);
-            }}
-          >
-            {code.toUpperCase()}
-          </a>
-        ))}
-      </nav>
-
       <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={onRevealImage} />
 
       {!isUiVisible && (
@@ -349,6 +327,27 @@ const App: React.FC = () => {
               {config.numColumns} {label('streams', lang)}
             </span>
           </p>
+          <nav className="mx-language" aria-label={label('Language', lang)}>
+            {(['en', 'es'] as const).map((code) => (
+              <a
+                key={code}
+                href={locale.href(code)}
+                hrefLang={code}
+                lang={code}
+                aria-label={code === 'es' ? 'Español' : 'English'}
+                aria-current={code === lang ? 'page' : undefined}
+                onClick={(event) => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  locale.select(code, true);
+                  updateHead(code);
+                  setLang(code);
+                }}
+              >
+                {code.toUpperCase()}
+              </a>
+            ))}
+          </nav>
         </footer>
       </aside>
 
